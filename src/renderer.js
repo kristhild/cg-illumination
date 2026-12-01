@@ -14,7 +14,7 @@ class Renderer {
     constructor(canvas, engine, material_callback, ground_mesh_callback) {
         this.canvas = canvas;
         this.engine = engine;
-        this.scenes = [
+        this.scenes = [ //Add more entries to create scenes, selectable by dropdown (Make a new CreateScene#{} )
             {
                 scene: new Scene(this.engine),
                 background_color: new Color4(0.1, 0.1, 0.1, 1.0),
@@ -35,6 +35,14 @@ class Renderer {
             scene.materials = material_callback(scene.scene);
             scene.ground_mesh = ground_mesh_callback(scene.scene, scene.ground_subdivisions);
             this['createScene'+ idx](idx);
+        });
+
+        this.keys = {};
+        document.addEventListener('keydown', (event) => {
+            this.keys[event.key.toLowerCase()] = true;
+        });
+        document.addEventListener('keyup', (event) => {
+            this.keys[event.key.toLowerCase()] = false;
         });
     }
 
@@ -68,6 +76,11 @@ class Renderer {
         light1.diffuse = new Color3(1.0, 1.0, 1.0);
         light1.specular = new Color3(1.0, 1.0, 1.0);
         current_scene.lights.push(light1);
+
+        let light2 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
+        light2.diffuse = new Color3(1.0, 0.0, 0.0);
+        light2.specular = new Color3(1.0, 0.3, 0.0);
+        current_scene.lights.push(light2);
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
@@ -111,14 +124,47 @@ class Renderer {
 
 
         // Animation function - called before each frame gets rendered
-        scene.onBeforeRenderObservable.add(() => {
+        scene.onBeforeRenderObservable.add(() => { //key presses & transformations
             // update models and lights here (if needed)
             // ...
+
+            //Update light movements (user input)
+            this.updateActiveLight(current_scene);
 
             // update uniforms in shader programs
             this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
             this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
         });
+    }
+
+    // Helper function for moving light position based on keyboard movements
+    updateActiveLight(current_scene){
+        let light = current_scene.lights[this.active_light]
+
+        if (this.keys['a']) {
+            //negative x
+            light.position.x-=0.1;
+        }
+        if (this.keys['d']) {
+            //positive x
+            light.position.x+=0.1;
+        }
+        if (this.keys['f']) {
+            //negative y
+            light.position.y-=0.1;
+        }
+        if (this.keys['r']) {
+            //positive y
+            light.position.y+=0.1;
+        }
+        if (this.keys['w']) {
+            //negative z
+            light.position.z-=0.1;
+        }
+        if (this.keys['s']) {
+            //positive z
+            light.position.z+=0.1; 
+        }
     }
 
     updateShaderUniforms(scene_idx, shader) {
