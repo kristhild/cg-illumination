@@ -1,6 +1,5 @@
 // Questions 
 // Do we need to transform position to world coordinates?
-// Do we need to set model_uv = uv * texture scale?
 
 #version 300 es
 precision highp float;
@@ -34,6 +33,9 @@ void main() {
     // Pass diffuse and specular illumination onto the fragment shader
     diffuse_illum = vec3(0.0, 0.0, 0.0);
     specular_illum = vec3(0.0, 0.0, 0.0);
+
+    vec4 wp_vec4 = vec4(position, 1) * world;
+    vec3 world_position = wp_vec4.xyz;
     
     for (int i=0; i<num_lights; i++) {
         vec3 N = normalize(mat3(transpose(inverse(world)))*normal);
