@@ -230,7 +230,6 @@ class Renderer {
         box.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(box);
 
-
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => { //key presses & transformations
             // update models and lights here (if needed)
