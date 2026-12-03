@@ -37,17 +37,20 @@ void main() { //interpolation/barycentric & uv is already done in rasterization
         //norm(surface normal) . norm(light direction)
         vec3 n = normalize(model_normal);
         vec3 l = normalize(light_positions[i] - model_position);
-        float nl = max(0.0, dot(n, l));
+        float nl = dot(n, l);
 
         //Diffuse = Ip * Kd * (norm(surf norm) . norm(light direction))
-        diff_color += light_colors[i] * base_color * nl;
+        diff_color += light_colors[i] * base_color * max(0.0, nl);
 
-        //R = 2 * ((norm(surface normal) . norm(light direction)) * norm(surf normal) - norm(light direction
-        vec3 r = normalize((2.0 * nl * n) - l);
+        if (nl > 0.0){ //Only if the surface is facing the light, else specular = 0
 
-        //Specular = Ip * Ks * (R . norm(view direction))^n
-        vec3 v = normalize(camera_position - model_position);
-        spec_color += light_colors[i] * mat_specular * pow(max(0.0, dot(r,v)), mat_shininess);
+            //R = 2 * ((norm(surface normal) . norm(light direction)) * norm(surf normal) - norm(light direction
+            vec3 r = normalize((2.0 * nl * n) - l);
+
+            //Specular = Ip * Ks * (R . norm(view direction))^n
+            vec3 v = normalize(camera_position - model_position);
+            spec_color += light_colors[i] * mat_specular * pow(max(0.0, dot(r,v)), mat_shininess);
+        }
     }
 
     //Ambient, Diffuse, Specular
