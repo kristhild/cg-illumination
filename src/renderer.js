@@ -7,6 +7,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Mesh, VertexData } from "@babylonjs/core";
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
@@ -122,6 +123,7 @@ class Renderer {
         sphere.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(sphere);
 
+        /*
         let box = CreateBox('box', {width: 2, height: 1, depth: 1}, scene);
         box.position = new Vector3(-1.0, 0.5, 2.0);
         box.metadata = {
@@ -133,6 +135,93 @@ class Renderer {
         }
         box.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(box);
+        */
+
+        // Create custom model 
+        let custom_model = new Mesh('custom_model', scene);
+        custom_model.position = new Vector3(-1.0, 0.5, 2.0);
+        let vertex_positions = [
+            // front of cube
+            -1.0, -1.0,  0.000, // vertex 0 
+            1.0, -1.0,  0.000, // vertex 1 
+            1.0,  1.0,  0.000, // vertex 2 
+            -1.0, 1.0, 0.000  // vertex 3 
+            // back of cube
+            -1.0, -1.0, 1.0, // vertex 4
+            1.0, -1.0, 1.0, // vertex 5
+            1.0, 1.0, 1.0, // vertex 6
+            -1.0, 1.0, 1.0, // vertex 7
+            // point on top
+            0.0, 1.25, 0.0, // vertex 8
+            // square above point
+            1.0,  2.0,  0.000, // vertex 9 
+            -1.0, 2.0, 0.000,  // vertex 10
+            -1.0, 2.0, 1.0, // vertex 11
+            1.0, 2.0, 1.0, // vertex 12
+        ];
+        let vertex_uvs = [
+            0.0, 0.0,     // uv 0 
+            1.0, 0.0,     // uv 1 
+            1.0, 1.0,      // uv 2
+            0.0, 1.0,    // uv 3 
+
+            0.0, 0.0,   // uv 4
+            1.0, 0.0,   // uv 5
+            1.0, 1.0,   // uv 6 
+            0.0, 1.0,   // uv 7
+
+            0.5, 0.5,   // uv 8
+
+            1.0, 0.0,   // uv 9
+            0.0, 0.0,   // uv 10
+            1.0, 1.0,   // uv 11
+            0.0, 1.0    // uv 12
+        ];
+        let triangle_indices = [
+            0, 1, 2,     // front side
+            0, 2, 3, 
+                          
+            4, 5, 6,    // back side
+            4, 6, 7, 
+            4, 0, 3,    // left side
+            4, 3, 7, 
+            5, 1, 2,    // right side
+            5, 2, 6,
+            3, 2, 6,    // top 
+            3, 6, 7,
+            0, 5, 1,    // bottom
+            0, 5, 4,
+            
+            3, 2, 8, 
+            7, 3, 8, 
+            7, 6, 8, 
+            6, 2, 8, 
+
+            10, 9, 8, 
+            10, 11, 8, 
+            11, 12, 8, 
+            12, 9, 8,
+
+            // square on top
+            10, 11, 12, 
+            12, 10, 9 
+
+        ];
+        let vertex_data = new VertexData();
+        vertex_data.positions = vertex_positions;
+        vertex_data.uvs = vertex_uvs;
+        vertex_data.indices = triangle_indices;
+        vertex_data.applyToMesh(custom_model);
+        custom_model.metadata = {
+            mat_color: new Color3(0.2, 0.2, 0.05),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.4, 0.4, 0.4),
+            mat_shininess: 4,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        custom_model.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(custom_model);
+
 
 
         // Animation function - called before each frame gets rendered

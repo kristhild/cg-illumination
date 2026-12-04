@@ -1,6 +1,3 @@
-// Questions 
-// Do we need to transform position to world coordinates?
-
 #version 300 es
 precision highp float;
 
@@ -39,8 +36,8 @@ void main() { //How much light?
     
     for (int i=0; i<num_lights; i++) {
         vec3 N = normalize(mat3(transpose(inverse(world)))*normal);
-        vec3 L = normalize(light_positions[i] - position);
-        vec3 V = normalize(camera_position - position);
+        vec3 L = normalize(light_positions[i] - world_position);
+        vec3 V = normalize(camera_position - world_position);
         float cos_theta = dot(N, L);
         if (cos_theta > 0.0) { 
             diffuse_illum += (light_colors[i] * cos_theta);
