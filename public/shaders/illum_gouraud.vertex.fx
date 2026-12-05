@@ -31,7 +31,7 @@ void main() { //How much light?
     diffuse_illum = vec3(0.0, 0.0, 0.0);
     specular_illum = vec3(0.0, 0.0, 0.0);
 
-    vec4 wp_vec4 = vec4(position, 1) * world;
+    vec4 wp_vec4 = world * vec4(position, 1);
     vec3 world_position = wp_vec4.xyz;
     
     for (int i=0; i<num_lights; i++) {
