@@ -18,7 +18,7 @@ class Renderer {
         this.scenes = [ //Add more entries to create scenes, selectable by dropdown (Make a new CreateScene#{} )
             {
                 scene: new Scene(this.engine),
-                background_color: new Color4(0.1, 0.1, 0.1, 1.0),
+                background_color: new Color4(0.51, 0.74, 0.8, 1.0),
                 materials: null,
                 ground_subdivisions: [500, 500],
                 ground_mesh: null,
@@ -101,18 +101,19 @@ class Renderer {
         light1.specular = new Color3(1.0, 1.0, 1.0);
         current_scene.lights.push(light1);
 
-        let light2 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
+        let light2 = new PointLight('light2', new Vector3(0.0, 3.0, 0.0), scene);
         light2.diffuse = new Color3(1.0, 0.0, 0.0);
         light2.specular = new Color3(1.0, 0.3, 0.0);
         current_scene.lights.push(light2);
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
-        let ground_heightmap = new Texture(BASE_URL + 'heightmaps/default.png', scene);
+        let grass_texture = new Texture(BASE_URL + 'textures/grass.jpg', scene);
+        let ground_heightmap = new Texture(BASE_URL + 'heightmaps/scribble.png', scene);
         ground_mesh.scaling = new Vector3(20.0, 1.0, 20.0);
         ground_mesh.metadata = {
-            mat_color: new Color3(0.10, 0.65, 0.15),
-            mat_texture: white_texture,
+            mat_color: new Color3(0.57, 0.72, 0.51),
+            mat_texture: grass_texture,
             mat_specular: new Color3(0.0, 0.0, 0.0),
             mat_shininess: 1,
             texture_scale: new Vector2(1.0, 1.0),
@@ -123,10 +124,11 @@ class Renderer {
         
         // Create other models
         let sphere = CreateSphere('sphere', {segments: 32}, scene);
-        sphere.position = new Vector3(1.0, 0.5, 3.0);
+        let sphere_texture = new Texture(BASE_URL + 'textures/moon.jpg', scene);
+        sphere.position = new Vector3(2.0, 3.0, 3.0);
         sphere.metadata = {
-            mat_color: new Color3(0.10, 0.35, 0.88),
-            mat_texture: white_texture,
+            mat_color: new Color3(0.9, 0.92, 0.92),
+            mat_texture: sphere_texture,
             mat_specular: new Color3(0.8, 0.8, 0.8),
             mat_shininess: 16,
             texture_scale: new Vector2(1.0, 1.0)
@@ -134,23 +136,11 @@ class Renderer {
         sphere.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(sphere);
 
-        /*
-        let box = CreateBox('box', {width: 2, height: 1, depth: 1}, scene);
-        box.position = new Vector3(-1.0, 0.5, 2.0);
-        box.metadata = {
-            mat_color: new Color3(0.75, 0.15, 0.05),
-            mat_texture: white_texture,
-            mat_specular: new Color3(0.4, 0.4, 0.4),
-            mat_shininess: 4,
-            texture_scale: new Vector2(1.0, 1.0)
-        }
-        box.material = materials['illum_' + this.shading_alg];
-        current_scene.models.push(box);
-        */
 
         // Create custom model 
         let custom_model = new Mesh('custom_model', scene);
-        custom_model.position = new Vector3(-1.0, 0.5, 2.0);
+        let house_texture = new Texture(BASE_URL + 'textures/brick_door.jpg', scene);
+        custom_model.position = new Vector3(0.0, 0.25, 0.5);
         let vertex_positions = [
             // front of cube
             -1.0, -1.0,  0.000, // vertex 0 
@@ -439,8 +429,8 @@ class Renderer {
         vertex_data.indices = triangle_indices;
         vertex_data.applyToMesh(custom_model);
         custom_model.metadata = {
-            mat_color: new Color3(0.75, 0.15, 0.05),
-            mat_texture: white_texture,
+            mat_color: new Color3(1.0, 0.3, 0.3),
+            mat_texture: house_texture,
             mat_specular: new Color3(0.4, 0.4, 0.4),
             mat_shininess: 20,
             texture_scale: new Vector2(1.0, 1.0)
@@ -453,7 +443,6 @@ class Renderer {
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => {
             // update models and lights here (if needed)
-            // ...
 
             //Update light movements (user input)
             this.updateActiveLight(current_scene);
@@ -537,7 +526,6 @@ class Renderer {
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => { //key presses & transformations
             // update models and lights here (if needed)
-            // ...
 
             //Update light movements (user input)
             this.updateActiveLight(current_scene);
