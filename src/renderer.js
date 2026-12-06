@@ -40,7 +40,7 @@ class Renderer {
             },
             {
                 scene: new Scene(this.engine),
-                background_color: new Color4(0.6, 0.1, 0.1, 1.0),
+                background_color: new Color4(0.51, 0.74, 0.8, 1.0),
                 materials: null,
                 ground_subdivisions: [50, 50],
                 ground_mesh: null,
@@ -747,10 +747,11 @@ class Renderer {
         
         // Create other models
         let sphere = CreateSphere('sphere', {segments: 32}, scene);
+        let colorful_texture = new Texture(BASE_URL + 'textures/chaos.jpg', scene);
         sphere.position = new Vector3(1.0, 0.5, 3.0);
         sphere.metadata = {
-            mat_color: new Color3(0.10, 0.35, 0.88),
-            mat_texture: white_texture,
+            mat_color: new Color3(1.0, 1.0, 1.0),
+            mat_texture: colorful_texture,
             mat_specular: new Color3(0.8, 0.8, 0.8),
             mat_shininess: 16,
             texture_scale: new Vector2(1.0, 1.0)
@@ -759,7 +760,7 @@ class Renderer {
         current_scene.models.push(sphere);
 
         let box = CreateBox('box', {width: 2, height: 1, depth: 1}, scene);
-        box.position = new Vector3(-1.0, 0.5, 2.0);
+        box.position = new Vector3(-2.0, 0.5, 2.0);
         box.metadata = {
             mat_color: new Color3(0.75, 0.15, 0.05),
             mat_texture: white_texture,
@@ -769,6 +770,28 @@ class Renderer {
         }
         box.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(box);
+
+        let box1 = CreateBox('box1', {width: 1, height: 2, depth: 1}, scene);
+        box1.position = new Vector3(-2.0, 0.5, 2.0);
+        box1.metadata = {
+            mat_color: new Color3(0.75, 0.15, 0.05),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.4, 0.4, 0.4),
+            mat_shininess: 4,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        box1.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(box1);
+
+        let box2 = box.clone("box2");
+        box2.position = new Vector3(3.0, 2.0, 0.0);
+        let box3 = box1.clone("box3");
+        box3.position = new Vector3(3.0, 2.0, 0.0);
+
+        let box4 = box.clone("box4");
+        box4.position = new Vector3(-1.0, 1.0, -10.0);
+        let box5 = box1.clone("box5");
+        box5.position = new Vector3(-1.0, 1.0, -10.0);
 
 
         // Animation function - called before each frame gets rendered
