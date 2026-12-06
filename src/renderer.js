@@ -7,6 +7,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Mesh, VertexData } from "@babylonjs/core";
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
@@ -133,6 +134,7 @@ class Renderer {
         sphere.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(sphere);
 
+        /*
         let box = CreateBox('box', {width: 2, height: 1, depth: 1}, scene);
         box.position = new Vector3(-1.0, 0.5, 2.0);
         box.metadata = {
@@ -144,6 +146,308 @@ class Renderer {
         }
         box.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(box);
+        */
+
+        // Create custom model 
+        let custom_model = new Mesh('custom_model', scene);
+        custom_model.position = new Vector3(-1.0, 0.5, 2.0);
+        let vertex_positions = [
+            // front of cube
+            -1.0, -1.0,  0.000, // vertex 0 
+            1.0, -1.0,  0.000, // vertex 1 
+            1.0,  1.0,  0.000, // vertex 2 
+            -1.0, 1.0, 0.000,  // vertex 3 
+            
+            // back of cube
+            -1.0, -1.0, -1.0, // vertex 4
+            1.0, -1.0, -1.0, // vertex 5
+            1.0, 1.0, -1.0, // vertex 6
+            -1.0, 1.0, -1.0, // vertex 7
+
+            // top of cube
+            1.0,  1.0,  0.000, // vertex 8
+            -1.0, 1.0, 0.000,  // vertex 9
+            1.0, 1.0, -1.0, // vertex 10
+            -1.0, 1.0, -1.0, // vertex 11
+
+            // bottom of cube
+            -1.0, -1.0,  0.000, // vertex 12
+            1.0, -1.0,  0.000, // vertex 13
+            -1.0, -1.0, -1.0, // vertex 14
+            1.0, -1.0, -1.0, // vertex 15
+
+            // left of cube
+            -1.0, -1.0,  0.000, // vertex 16
+            -1.0, 1.0, 0.00,  // vertex 17
+            -1.0, -1.0, -1.0, // vertex 18
+            -1.0, 1.0, -1.0, // vertex 19
+
+            // right of cube
+            1.0, -1.0,  0.000, // vertex 20
+            1.0,  1.0,  0.000, // vertex 21
+            1.0, -1.0, -1.0, // vertex 22
+            1.0, 1.0, -1.0, // vertex 23
+
+            // left square pyramid 
+            // front
+            -1.0, 1.0, 0.0, // vertex 24
+            -0.75, 1.0, 0.0, // vertex 25
+            -0.875, 1.25, -0.125, // vertex 26
+            // back 
+            -1.0, 1.0, -0.25,   // vertex 27
+            -0.75, 1, -0.25,    // vertex 28
+            -0.875, 1.25, -0.125,   // vertex 29 
+            // right 
+            -0.75, 1.0, 0.0,    // vertex 30
+            -0.75, 1, -0.25,    // vertex 31
+            -0.875, 1.25, -0.125,   // vertex 32
+            // left 
+            -1.0, 1.0, 0.0,     // vertex 33
+            -1.0, 1.0, -0.25,   // vertex 34
+            -0.875, 1.25, -0.125,    // vertex 35
+
+            // right square pyramid
+            // front
+            0.75, 1.0, 0.0, // vertex 36
+            1.0, 1.0, 0.0, // vertex 37
+            0.875, 1.25, -0.125, // vertex 38
+            // back 
+            0.75, 1.0, -0.25,   // vertex 39
+            1.0, 1.0, -0.25,    // vertex 40
+            0.875, 1.25, -0.125,   // vertex 41 
+            // right 
+            1.0, 1.0, 0.0,    // vertex 42
+            1.0, 1, -0.25,    // vertex 43
+            0.875, 1.25, -0.125,   // vertex 44
+            // left 
+            0.75, 1.0, 0.0,     // vertex 45
+            0.75, 1.0, -0.25,   // vertex 46
+            0.875, 1.25, -0.125,    // vertex 47
+
+            // back center square pyramid 
+            // front 
+            -0.5, 1.0, -0.5,    // vertex 48
+            0.5, 1.0, -0.5,     // vertex 49
+            0.0, 1.25, -0.75,   // vertex 50
+            // back 
+            -0.5, 1.0, -1.0,    // vertex 51
+            0.5, 1.0, -1.0,     // vertex 52
+            0.0, 1.25, -0.75,   // vertex 53
+            // right 
+            0.5, 1.0, -0.5,     // vertex 54
+            0.5, 1.0, -1.0,     // vertex 55
+            0.0, 1.25, -0.75,   // vertex 56
+            // left 
+            -0.5, 1.0, -0.5,    // vertex 57
+            -0.5, 1.0, -1.0,    // vertex 58
+            0.0, 1.25, -0.75    // vertex 59
+            
+        ];
+        let vertex_normals = [
+            0.0, 0.0, 1.0,  
+            0.0, 0.0, 1.0,  
+            0.0, 0.0, 1.0,  
+            0.0, 0.0, 1.0,  
+            
+            0.0, 0.0, -1.0,
+            0.0, 0.0, -1.0,
+            0.0, 0.0, -1.0,
+            0.0, 0.0, -1.0,
+
+            0.0, 1.0, 0.0,
+            0.0, 1.0, 0.0, 
+            0.0, 1.0, 0.0, 
+            0.0, 1.0, 0.0,
+
+            0.0, -1.0, 0.0,
+            0.0, -1.0, 0.0, 
+            0.0, -1.0, 0.0, 
+            0.0, -1.0, 0.0,
+
+            -1.0, 0.0, 0.0,
+            -1.0, 0.0, 0.0,
+            -1.0, 0.0, 0.0,
+            -1.0, 0.0, 0.0,
+
+            1.0, 0.0, 0.0, 
+            1.0, 0.0, 0.0,
+            1.0, 0.0, 0.0,
+            1.0, 0.0, 0.0,
+
+            0.0, 0.4472, 0.8944,
+            0.0, 0.4472, 0.8944,
+            0.0, 0.4472, 0.8944,
+            
+            0.0, 0.4472, -0.8944,
+            0.0, 0.4472, -0.8944,
+            0.0, 0.4472, -0.8944, 
+
+            0.8944, 0.4472, 0.0,
+            0.8944, 0.4472, 0.0,
+            0.8944, 0.4472, 0.0,
+
+            -0.8944, 0.4472, 0.0,
+            -0.8944, 0.4472, 0.0,
+            -0.8944, 0.4472, 0.0,
+
+            0.0, 0.4472, 0.8944,
+            0.0, 0.4472, 0.8944,
+            0.0, 0.4472, 0.8944,
+            
+            0.0, 0.4472, -0.8944,
+            0.0, 0.4472, -0.8944,
+            0.0, 0.4472, -0.8944, 
+
+            0.8944, 0.4472, 0.0,
+            0.8944, 0.4472, 0.0,
+            0.8944, 0.4472, 0.0,
+
+            -0.8944, 0.4472, 0.0,
+            -0.8944, 0.4472, 0.0,
+            -0.8944, 0.4472, 0.0,
+
+            0.0, 0.4472, 0.8944,
+            0.0, 0.4472, 0.8944,
+            0.0, 0.4472, 0.8944,
+            
+            0.0, 0.4472, -0.8944,
+            0.0, 0.4472, -0.8944,
+            0.0, 0.4472, -0.8944, 
+
+            0.8944, 0.4472, 0.0,
+            0.8944, 0.4472, 0.0,
+            0.8944, 0.4472, 0.0,
+
+            -0.8944, 0.4472, 0.0,
+            -0.8944, 0.4472, 0.0,
+            -0.8944, 0.4472, 0.0,
+        ];
+        let vertex_uvs = [
+            0.0, 0.0,     // uv 0 
+            1.0, 0.0,     // uv 1 
+            1.0, 1.0,      // uv 2
+            0.0, 1.0,    // uv 3 
+
+            0.0, 0.0,   // uv 4
+            1.0, 0.0,   // uv 5
+            1.0, 1.0,   // uv 6 
+            0.0, 1.0,   // uv 7
+
+            1.0, 1.0, 
+            0.0, 1.0,
+            1.0, 1.0,
+            0.0, 1.0,
+
+            0.0, 0.0,
+            1.0, 0.0,
+            0.0, 0.0,
+            1.0, 0.0,
+
+            0.0, 0.0,
+            0.0, 1.0,
+            0.0, 0.0,
+            0.0, 1.0,
+
+            1.0, 0.0,
+            1.0, 1.0,
+            1.0, 0.0,
+            1.0, 1.0,
+
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+            0.0, 0.0,
+
+        ];
+
+        let triangle_indices = [
+            0, 1, 2,     // front side
+            0, 2, 3,
+                          
+            4, 6, 5,    // back side
+            4, 7, 6,
+
+            9, 8, 10,   // top
+            9, 10, 11,
+
+            12, 15, 13,     // bottom 
+            12, 14, 15,
+
+            18, 16, 17, // left 
+            18, 17, 19,
+            
+            22, 20, 21,     // right 
+            22, 21, 23,
+
+            // front left square pyramid
+            24, 25, 26, 
+            27, 29, 28,
+            30, 31, 32, 
+            33, 35, 34,
+
+            // front right pyramid
+            36, 37, 38, 
+            39, 41, 40, 
+            42, 43, 44,
+            45, 47, 46,
+
+            // back square pyramid 
+            48, 49, 50, 
+            51, 53, 52, 
+            54, 55, 56, 
+            57, 59, 58,
+
+        ];
+        let vertex_data = new VertexData();
+        vertex_data.positions = vertex_positions;
+        vertex_data.uvs = vertex_uvs;
+        vertex_data.normals = vertex_normals;
+        vertex_data.indices = triangle_indices;
+        vertex_data.applyToMesh(custom_model);
+        custom_model.metadata = {
+            mat_color: new Color3(0.75, 0.15, 0.05),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.4, 0.4, 0.4),
+            mat_shininess: 20,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        custom_model.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(custom_model);
+
 
 
         // Animation function - called before each frame gets rendered
