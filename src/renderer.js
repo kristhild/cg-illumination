@@ -29,7 +29,7 @@ class Renderer {
             },
             {
                 scene: new Scene(this.engine),
-                background_color: new Color4(0.6, 0.1, 0.1, 1.0),
+                background_color: new Color4(0.03, 0.21, 0.4, 1.0),
                 materials: null,
                 ground_subdivisions: [50, 50],
                 ground_mesh: null,
@@ -439,7 +439,6 @@ class Renderer {
         current_scene.models.push(custom_model);
 
 
-
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => {
             // update models and lights here (if needed)
@@ -497,31 +496,170 @@ class Renderer {
             heightmap: ground_heightmap
         }
         ground_mesh.material = materials['ground_' + this.shading_alg];
-        
-        // Create other models
+
+        // Moon
         let sphere = CreateSphere('sphere', {segments: 32}, scene);
-        sphere.position = new Vector3(1.0, 0.5, 3.0);
+        let sphere_texture = new Texture(BASE_URL + 'heightmaps/moon.jpg', scene);
+        sphere.position = new Vector3(0.0, 2.0, 1.0);
         sphere.metadata = {
-            mat_color: new Color3(0.10, 0.35, 0.88),
-            mat_texture: white_texture,
+            mat_color: new Color3(0.9, 0.92, 0.92),
+            mat_texture: sphere_texture,
             mat_specular: new Color3(0.8, 0.8, 0.8),
             mat_shininess: 16,
             texture_scale: new Vector2(1.0, 1.0)
         }
         sphere.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(sphere);
+        
 
-        let box = CreateBox('box', {width: 2, height: 1, depth: 1}, scene);
-        box.position = new Vector3(-1.0, 0.5, 2.0);
-        box.metadata = {
-            mat_color: new Color3(0.75, 0.15, 0.05),
-            mat_texture: white_texture,
-            mat_specular: new Color3(0.4, 0.4, 0.4),
-            mat_shininess: 4,
-            texture_scale: new Vector2(1.0, 1.0)
+        //Custom Star
+        let star_model = new Mesh("star_model", scene);
+        star_model.position = new Vector3(4.0, 5.0, -2.0);
+
+        const starPositions = [
+
+            // ---------- FRONT ----------
+            0.000,  0.000,  0.200, // 0 center
+
+            0.000,  1.000,  0.200, // 1 outer
+            0.951,  0.309,  0.200, // 2
+            0.588, -0.809,  0.200, // 3
+            -0.588, -0.809,  0.200, // 4
+            -0.951,  0.309,  0.200, // 5
+
+            0.235,  0.324,  0.200, // 6 inner
+            0.380, -0.124,  0.200, // 7
+            0.000, -0.400,  0.200, // 8
+            -0.380, -0.124,  0.200, // 9
+            -0.235,  0.324,  0.200, // 10
+
+            // ---------- BACK ----------
+            0.000,  0.000, -0.200, // 11 center
+
+            0.000,  1.000, -0.200, // 12 outer
+            0.951,  0.309, -0.200, // 13
+            0.588, -0.809, -0.200, // 14
+            -0.588, -0.809, -0.200, // 15
+            -0.951,  0.309, -0.200, // 16
+
+            0.235,  0.324, -0.200, // 17 inner
+            0.380, -0.124, -0.200, // 18
+            0.000, -0.400, -0.200, // 19
+            -0.380, -0.124, -0.200, // 20
+            -0.235,  0.324, -0.200  // 21
+        ];
+
+        const starIndices = [
+
+            // FRONT FACE
+            0,1,6,
+            0,6,2,
+            0,2,7,
+            0,7,3,
+            0,3,8,
+            0,8,4,
+            0,4,9,
+            0,9,5,
+            0,5,10,
+            0,10,1,
+
+            // BACK FACE
+            11,17,12,
+            11,13,17,
+            11,18,13,
+            11,14,18,
+            11,19,14,
+            11,15,19,
+            11,20,15,
+            11,16,20,
+            11,21,16,
+            11,12,21,
+
+            // SIDE WALLS
+            1,6,17,
+            1,17,12,
+
+            6,2,13,
+            6,13,17,
+
+            2,7,18,
+            2,18,13,
+
+            7,3,14,
+            7,14,18,
+
+            3,8,19,
+            3,19,14,
+
+            8,4,15,
+            8,15,19,
+
+            4,9,20,
+            4,20,15,
+
+            9,5,16,
+            9,16,20,
+
+            5,10,21,
+            5,21,16,
+
+            10,1,12,
+            10,12,21
+        ];
+
+        // UVS
+        let starUVs = [];
+
+        for(let i = 0; i < starPositions.length / 3; i++)
+        {
+            starUVs.push(0.5, 0.5);
         }
-        box.material = materials['illum_' + this.shading_alg];
-        current_scene.models.push(box);
+
+        // NORMALS
+        let starNormals = [];
+
+        VertexData.ComputeNormals(
+            starPositions,
+            starIndices,
+            starNormals
+        );
+
+        // BUILD MESH
+        let starVertexData = new VertexData();
+
+        starVertexData.positions = starPositions;
+        starVertexData.indices = starIndices;
+        starVertexData.normals = starNormals;
+        starVertexData.uvs = starUVs;
+
+        starVertexData.applyToMesh(star_model);
+
+        // MATERIAL
+        star_model.metadata = {
+            mat_color: new Color3(1.0, 0.85, 0.1),
+            mat_texture: white_texture,
+            mat_specular: new Color3(1.0, 1.0, 1.0),
+            mat_shininess: 32,
+            texture_scale: new Vector2(1.0, 1.0)
+        };
+        star_model.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(star_model);
+
+        let star2 = star_model.clone("star2");
+        star2.position = new Vector3(3.0, 1.0, -1.0);
+
+        let star3 = star_model.clone("star3");
+        star3.position = new Vector3(-3.0, 3.0, -5.0);
+
+        let star4 = star_model.clone("star4");
+        star4.position = new Vector3(0.0, 5.0, -10.0);
+
+        let star5 = star_model.clone("star5");
+        star5.position = new Vector3(-4.0, 7.0, -10.0);
+
+        let star6 = star_model.clone("star6");
+        star6.position = new Vector3(-6.0, 2.0, -3.0);
+
 
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => { //key presses & transformations
