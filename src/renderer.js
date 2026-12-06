@@ -97,14 +97,19 @@ class Renderer {
         current_scene.lights.push(light0);
 
         let light1 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
-        light1.diffuse = new Color3(1.0, 1.0, 1.0);
-        light1.specular = new Color3(1.0, 1.0, 1.0);
+        light1.diffuse = new Color3(1.0, 0.0, 0.0);
+        light1.specular = new Color3(1.0, 0.0, 0.0);
         current_scene.lights.push(light1);
 
         let light2 = new PointLight('light2', new Vector3(0.0, 3.0, 0.0), scene);
-        light2.diffuse = new Color3(1.0, 0.0, 0.0);
-        light2.specular = new Color3(1.0, 0.3, 0.0);
+        light2.diffuse = new Color3(0.0, 1.0, 0.0);
+        light2.specular = new Color3(0.0, 1.0, 0.0);
         current_scene.lights.push(light2);
+
+        let light3 = new PointLight('light3', new Vector3(0.0, 3.0, 0.0), scene);
+        light3.diffuse = new Color3(0.0, 0.0, 1.0);
+        light3.specular = new Color3(0.0, 0.0, 1.0);
+        current_scene.lights.push(light3);
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
@@ -478,9 +483,19 @@ class Renderer {
         current_scene.lights.push(light0);
 
         let light1 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
-        light1.diffuse = new Color3(1.0, 1.0, 1.0);
-        light1.specular = new Color3(1.0, 1.0, 1.0);
+        light1.diffuse = new Color3(1.0, 0.0, 0.0);
+        light1.specular = new Color3(1.0, 0.0, 0.0);
         current_scene.lights.push(light1);
+
+        let light2 = new PointLight('light2', new Vector3(0.0, 3.0, 0.0), scene);
+        light2.diffuse = new Color3(0.0, 1.0, 0.0);
+        light2.specular = new Color3(0.0, 1.0, 0.0);
+        current_scene.lights.push(light2);
+
+        let light3 = new PointLight('light3', new Vector3(0.0, 3.0, 0.0), scene);
+        light3.diffuse = new Color3(0.0, 0.0, 1.0);
+        light3.specular = new Color3(0.0, 0.0, 1.0);
+        current_scene.lights.push(light3);
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
@@ -701,9 +716,19 @@ class Renderer {
         current_scene.lights.push(light0);
 
         let light1 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
-        light1.diffuse = new Color3(1.0, 1.0, 1.0);
-        light1.specular = new Color3(1.0, 1.0, 1.0);
+        light1.diffuse = new Color3(1.0, 0.0, 0.0);
+        light1.specular = new Color3(1.0, 0.0, 0.0);
         current_scene.lights.push(light1);
+
+        let light2 = new PointLight('light2', new Vector3(0.0, 3.0, 0.0), scene);
+        light2.diffuse = new Color3(0.0, 1.0, 0.0);
+        light2.specular = new Color3(0.0, 1.0, 0.0);
+        current_scene.lights.push(light2);
+
+        let light3 = new PointLight('light3', new Vector3(0.0, 3.0, 0.0), scene);
+        light3.diffuse = new Color3(0.0, 0.0, 1.0);
+        light3.specular = new Color3(0.0, 0.0, 1.0);
+        current_scene.lights.push(light3);
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
