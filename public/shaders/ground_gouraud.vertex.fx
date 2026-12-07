@@ -2,6 +2,7 @@
 precision highp float;
 
 // Attributes
+// exact same for gouraud and phong 
 in vec3 position;
 in vec2 uv;
 
@@ -15,10 +16,11 @@ uniform vec2 ground_size;
 uniform float height_scalar;
 uniform sampler2D heightmap;
 // material
-uniform float mat_shininess;
 uniform vec2 texture_scale;
+// below this are uniforms that are not in phong vertex shader
+uniform float mat_shininess;
 // camera
-uniform vec3 camera_position;
+uniform vec3 camera_position;  
 // lights
 uniform int num_lights;
 uniform vec3 light_positions[8];
@@ -26,12 +28,14 @@ uniform vec3 light_colors[8]; // Ip
 
 // Output
 out vec2 model_uv;
-out vec3 diffuse_illum;
-out vec3 specular_illum;
+out vec3 diffuse_illum; // different from phong
+out vec3 specular_illum; // different from phong
 
 void main() {
     // Get initial position of vertex (prior to height displacement)
     vec4 world_pos = world * vec4(position, 1.0);
+
+    // model_position = world_pos.xyz; 
 
     // Pass diffuse and specular illumination onto the fragment shader
     diffuse_illum = vec3(0.0, 0.0, 0.0);
@@ -58,23 +62,22 @@ void main() {
     vec3 tan = n1_pos - p_pos;
     vec3 bitan = n2_pos - p_pos;
 
-    // Pass vertex normal onto the fragment shader
+    // calculated normal with height map 
     vec3 model_normal = normalize(cross(tan, bitan));
-
     
-    //vec3 world_position = world_pos.xyz;
-    
-    for (int i=0; i<num_lights; i++) {
-        vec3 N = normalize(mat3(transpose(inverse(world)))*model_normal);
-        vec3 L = normalize(light_positions[i] - p_pos);
-        vec3 V = normalize(camera_position - p_pos);
-        float cos_theta = dot(N, L);
-        if (cos_theta > 0.0) { 
-            diffuse_illum += (light_colors[i] * cos_theta);
-            vec3 R = normalize(2.0*cos_theta*N - L);
-            float cos_phi = max(0.0, dot(R, V));
-            float cos_phi_power = pow(cos_phi, mat_shininess);
-            specular_illum += (light_colors[i] * cos_phi_power);
+    for (int i=0; i<num_lights; i++) { // loop through all lights
+        vec3 n = normalize(model_normal);
+        vec3 l = normalize(light_positions[i] - p_pos);
+        float cos_theta = dot(n, l);
+        // diffuse = Ip * Kd * cos(theta)
+        // Kd in fragment shader so only partially calculate
+        diffuse_illum += light_colors[i] * max(0.0, cos_theta);
+        if (cos_theta > 0.0) {
+            vec3 r = normalize((2.0*(cos_theta)*n) - l);
+            // specular = Ip * Ks * cos(phi)^n
+            // Ks in fragment shader so only partially calculate
+            vec3 v = normalize(camera_position - p_pos);
+            specular_illum += light_colors[i] * pow(max(0.0, dot(r,v)), mat_shininess);
         }
     }
 
@@ -82,6 +85,5 @@ void main() {
     model_uv = uv * texture_scale;
 
     // Transform and project vertex from 3D world-space to 2D screen-space
-    vec4 final_position = vec4(p_pos, 1.0);
-    gl_Position = projection * view * final_position;
+    gl_Position = projection * view * vec4(p_pos, 1.0);
 }

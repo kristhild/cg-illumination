@@ -18,6 +18,14 @@ uniform vec3 ambient; // Ia
 out vec4 FragColor;
 
 void main() {
-    vec3 model_color = mat_color * texture(mat_texture, model_uv).rgb;
-    FragColor = vec4(model_color*ambient + model_color * diffuse_illum + mat_specular * specular_illum, 1.0);
+    vec3 base_color = mat_color * texture(mat_texture, model_uv).rgb;
+
+    // Ambient = Ia * Ka
+    vec3 amb_color = ambient * base_color;
+    // Diffuse = Ip * Kd * cos_theta = diffuse_illum * model_color
+    vec3 diff_color = diffuse_illum * base_color;
+    // Specular = Ip * Ks * cos(phi)^n = specular_illum * mat_specular
+    vec3 spec_color = specular_illum * mat_specular;
+    FragColor = vec4(amb_color + diff_color + spec_color, 1.0);
+    // FragColor = vec4(amb_color + model_color * diffuse_illum + mat_specular * specular_illum, 1.0);
 }
